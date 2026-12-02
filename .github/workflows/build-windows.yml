@@ -1,6 +1,8 @@
 name: Build Windows EXE
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -41,3 +43,10 @@ jobs:
         with:
           name: ielts-plan-windows
           path: pc/dist/IELTS-7.5.exe
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "IELTS 7.5 - latest build" --notes "Android: IELTS-7.5.apk. Windows: IELTS-7.5.exe." --target ${{ github.sha }}
+          gh release upload latest pc/dist/IELTS-7.5.exe --clobber
